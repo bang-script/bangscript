@@ -176,6 +176,7 @@ private:
 
     bool is_alpha(char c) const;
     bool is_digit(char c) const;
+    bool is_uppercase(char c) const;
     bool is_alpha_numeric(char c) const;
     bool is_type_char(char c) const;
 
