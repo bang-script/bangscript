@@ -62,27 +62,40 @@ void Lexer::scan_token() {
             else add_token(TokenType::Equal);
             break;
 
-        case '!':
-            if (match('~')) {
-                if (is_alpha(peek())) {
-                    rbt_type(TokenType::BangTildeType);
-                } else {
-                    add_error_token("Expected type name after !~");
-                }
-            } else if (match('!')) {
-                if (is_alpha(peek())) {
-                    rbt_type(TokenType::BangBangType);
-                } else {
-                    add_error_token("Expected type name after !!");
-                }
-            } else if (is_alpha(peek())) {
-                rbt_type(TokenType::BangType);
-            } else if (match('=')) {
-                add_token(TokenType::BangEqual);
-            } else {
-                add_token(TokenType::Bang);
-            }
-            break;
+       case '!':
+    if (match('~')) {
+        // !~T (MASK)
+        if (is_uppercase(peek())) {
+            rbt_type(TokenType::BangTildeType);
+        } else {
+            add_error_token("Expected type name after !~ (types must start with uppercase)");
+        }
+    }
+    else if (match('!')) {
+        // !!T DEEP prove - but check if it's actually !! (not not)
+        // Look ahead: if next is uppercase, its RBT. Otherwise, it's two Bangs.
+        if (is_uppercase(peek())) {
+            rbt_type(TokenType::BangBangType);
+        } else {
+            // It's "not not x" - emit two bbang tokens
+            add_token(TokenType::Bang);
+            add_token(TokenType::Bang);
+        }
+    }
+    else if (is_uppercase(peek())) {
+        // !T (PROVE)
+        rbt_type(TokenType::BangType);
+    }
+    else if (match('=')) {
+        // != (not equal)
+        add_token(TokenType::BangEqual);
+    }
+    else {
+        // !x (logical not)
+        add_token(TokenType::Bang);
+    }
+    break;
+
 
         case '?':
             if (is_alpha(peek())) {
@@ -343,6 +356,10 @@ void Lexer::add_error_token(const std::string& msg) {
 
 bool Lexer::is_alpha(char c) const {
     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_';
+}
+
+bool Lexer::is_uppercase(char c) const {
+    return c >= 'A' && c <= 'Z';
 }
 
 bool Lexer::is_digit(char c) const {
