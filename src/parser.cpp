@@ -309,6 +309,14 @@ std::string Parser::parse_type_name() {
 StmtPtr Parser::parse_statement() {
     if (match(TokenType::Let)) return parse_let();
     if (check(TokenType::LBrace)) return parse_block();
+    if (match(TokenType::Fn)) return parse_fn();
+    if (match(TokenType::Ld)) return parse_ld();
+    if (match(TokenType::If)) return parse_if();
+    if (match(TokenType::For)) return parse_for();
+    if (match(TokenType::Match)) return parse_match();
+    if (match(TokenType::Return)) return parse_return();
+    if (match(TokenType::Break)) return parse_break();
+    if (match(TokenType::Continue)) return parse_continue();
     return parse_expression_statement();
 }
 
